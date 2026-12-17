@@ -12,8 +12,6 @@ import {
 
 import { getColorUpdate, mutateElement } from "@excalidraw/element";
 
-import { showSelectedShapeActions } from "@excalidraw/element";
-
 import { ShapeCache } from "@excalidraw/element";
 
 import type { NonDeletedExcalidrawElement } from "@excalidraw/element/types";
@@ -194,7 +192,7 @@ const LayerUI = ({
   const isCompactStylesPanel = stylesPanelMode === "compact";
 
   // Keep the styles panel out of the way until the user explicitly asks for it.
-  // Escape toggles it without changing the drawing tools or selection state.
+  // Escape toggles its visibility.
   const [stylesPanelVisible, setStylesPanelVisible] = React.useState(false);
 
   React.useEffect(() => {
