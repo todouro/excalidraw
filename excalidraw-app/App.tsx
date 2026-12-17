@@ -964,7 +964,7 @@ const ExcalidrawWrapper = () => {
     >
       <Excalidraw
         fontProviders={
-          import.meta.env.VITE_APP_OFFLINE === "true" ? [] : fontProviders
+          isCollabDisabled ? ({} as typeof fontProviders) : fontProviders
         }
         viewportStatusFrame={viewportStatusFrame}
         userToFollow={userToFollow}
