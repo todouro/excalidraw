@@ -963,7 +963,9 @@ const ExcalidrawWrapper = () => {
       })}
     >
       <Excalidraw
-        fontProviders={fontProviders}
+        fontProviders={
+          import.meta.env.VITE_APP_OFFLINE === "true" ? [] : fontProviders
+        }
         viewportStatusFrame={viewportStatusFrame}
         userToFollow={userToFollow}
         onChange={onChange}
@@ -975,8 +977,8 @@ const ExcalidrawWrapper = () => {
           canvasActions: {
             toggleTheme: true,
             export: {
-              onExportToBackend,
-              renderCustomUI: excalidrawAPI
+              onExportToBackend: isCollabDisabled ? undefined : onExportToBackend,
+              renderCustomUI: !isCollabDisabled && excalidrawAPI
                 ? (elements, appState, files) => {
                     return (
                       <ExportToExcalidrawPlus
@@ -1112,7 +1114,7 @@ const ExcalidrawWrapper = () => {
         {!isCollabDisabled && (
           <ShareDialog
             collabAPI={collabAPI}
-          onExportToBackend={async () => {
+            onExportToBackend={async () => {
             if (excalidrawAPI) {
               try {
                 await onExportToBackend(
@@ -1124,7 +1126,7 @@ const ExcalidrawWrapper = () => {
                 setErrorMessage(error.message);
               }
             }
-          }}
+            }}
           />
         )}
 
