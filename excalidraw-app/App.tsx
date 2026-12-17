@@ -377,7 +377,8 @@ const ExcalidrawWrapper = () => {
   const excalidrawAPI = useExcalidrawAPI();
 
   const [errorMessage, setErrorMessage] = useState("");
-  const isCollabDisabled = isRunningInIframe();
+  const isCollabDisabled =
+    isRunningInIframe() || import.meta.env.VITE_APP_OFFLINE === "true";
 
   const { editorTheme, appTheme, setAppTheme } = useHandleAppTheme();
 
@@ -1064,7 +1065,7 @@ const ExcalidrawWrapper = () => {
         <OverwriteConfirmDialog>
           <OverwriteConfirmDialog.Actions.ExportToImage />
           <OverwriteConfirmDialog.Actions.SaveToDisk />
-          {excalidrawAPI && (
+          {!isCollabDisabled && excalidrawAPI && (
             <OverwriteConfirmDialog.Action
               title={t("overwriteConfirm.action.excalidrawPlus.title")}
               actionLabel={t("overwriteConfirm.action.excalidrawPlus.button")}
@@ -1082,7 +1083,9 @@ const ExcalidrawWrapper = () => {
           )}
         </OverwriteConfirmDialog>
         <AppFooter onChange={() => excalidrawAPI?.refresh()} />
-        {excalidrawAPI && <AIComponents excalidrawAPI={excalidrawAPI} />}
+        {!isCollabDisabled && excalidrawAPI && (
+          <AIComponents excalidrawAPI={excalidrawAPI} />
+        )}
 
         <TTDDialogTrigger />
         {isCollaborating && isOffline && (
@@ -1106,8 +1109,9 @@ const ExcalidrawWrapper = () => {
           <Collab excalidrawAPI={excalidrawAPI} />
         )}
 
-        <ShareDialog
-          collabAPI={collabAPI}
+        {!isCollabDisabled && (
+          <ShareDialog
+            collabAPI={collabAPI}
           onExportToBackend={async () => {
             if (excalidrawAPI) {
               try {
@@ -1121,7 +1125,8 @@ const ExcalidrawWrapper = () => {
               }
             }
           }}
-        />
+          />
+        )}
 
         <AppSidebar />
 
