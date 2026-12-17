@@ -1,0 +1,49 @@
+name: Build offline Windows app
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - offline-desktop
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 11.28.12
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install workspace dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build offline web application
+        run: pnpm --dir excalidraw-app build:app:offline
+
+      - name: Install desktop packaging dependencies
+        run: npm install --prefix desktop --no-audit --no-fund
+
+      - name: Package Windows installer and portable app
+        run: npm run --prefix desktop dist:win
+
+      - name: Upload Windows builds
+        uses: actions/upload-artifact@v4
+        with:
+          name: excalidraw-offline-windows
+          path: |
+            desktop/dist/*.exe
+          if-no-files-found: error
+          retention-days: 14
