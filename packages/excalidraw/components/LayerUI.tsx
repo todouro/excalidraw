@@ -193,6 +193,34 @@ const LayerUI = ({
   const stylesPanelMode = useStylesPanelMode();
   const isCompactStylesPanel = stylesPanelMode === "compact";
 
+  // Keep the styles panel out of the way until the user explicitly asks for it.
+  // Escape toggles it without changing the drawing tools or selection state.
+  const [stylesPanelVisible, setStylesPanelVisible] = React.useState(false);
+
+  React.useEffect(() => {
+    const handleStylesPanelShortcut = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || event.repeat) {
+        return;
+      }
+
+      const target = event.target;
+      if (
+        target instanceof HTMLElement &&
+        (target.isContentEditable ||
+          target.closest("input, textarea, [role='dialog']"))
+      ) {
+        return;
+      }
+
+      setStylesPanelVisible((visible) => !visible);
+    };
+
+    document.addEventListener("keydown", handleStylesPanelShortcut);
+    return () => {
+      document.removeEventListener("keydown", handleStylesPanelShortcut);
+    };
+  }, []);
+
   const regionColumnsRef = React.useRef<HTMLDivElement>(null);
   const toolbarFoldedCount = useToolbarFolding(
     regionColumnsRef,
@@ -370,7 +398,10 @@ const LayerUI = ({
    */
   const renderUIRegions = () => {
     const shouldRenderSelectedShapeActions =
-      defaultUIEnabled && showSelectedShapeActions(appState, elements);
+      defaultUIEnabled &&
+      stylesPanelVisible &&
+      !appState.viewModeEnabled &&
+      appState.openDialog?.name !== "elementLinkSelector";
 
     const shouldShowStats =
       defaultUIEnabled &&
