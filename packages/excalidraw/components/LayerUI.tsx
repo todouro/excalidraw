@@ -12,8 +12,6 @@ import {
 
 import { getColorUpdate, mutateElement } from "@excalidraw/element";
 
-import { showSelectedShapeActions } from "@excalidraw/element";
-
 import { ShapeCache } from "@excalidraw/element";
 
 import type { NonDeletedExcalidrawElement } from "@excalidraw/element/types";
@@ -193,6 +191,37 @@ const LayerUI = ({
   const stylesPanelMode = useStylesPanelMode();
   const isCompactStylesPanel = stylesPanelMode === "compact";
 
+  // Keep the styles panel out of the way until the user explicitly asks for it.
+  // Escape toggles its visibility.
+  const [stylesPanelVisible, setStylesPanelVisible] = React.useState(false);
+
+  React.useEffect(() => {
+    const handleStylesPanelShortcut = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || event.repeat) {
+        return;
+      }
+
+      const target = event.target;
+      if (
+        (target instanceof HTMLElement &&
+          (target.isContentEditable ||
+            target.closest("input, textarea, [role='dialog']"))) ||
+        document.querySelector(
+          ".Dialog, [role='dialog'], [data-radix-popper-content-wrapper]",
+        )
+      ) {
+        return;
+      }
+
+      setStylesPanelVisible((visible) => !visible);
+    };
+
+    document.addEventListener("keydown", handleStylesPanelShortcut);
+    return () => {
+      document.removeEventListener("keydown", handleStylesPanelShortcut);
+    };
+  }, []);
+
   const regionColumnsRef = React.useRef<HTMLDivElement>(null);
   const toolbarFoldedCount = useToolbarFolding(
     regionColumnsRef,
@@ -370,7 +399,10 @@ const LayerUI = ({
    */
   const renderUIRegions = () => {
     const shouldRenderSelectedShapeActions =
-      defaultUIEnabled && showSelectedShapeActions(appState, elements);
+      defaultUIEnabled &&
+      stylesPanelVisible &&
+      !appState.viewModeEnabled &&
+      appState.openDialog?.name !== "elementLinkSelector";
 
     const shouldShowStats =
       defaultUIEnabled &&
