@@ -203,9 +203,12 @@ const LayerUI = ({
 
       const target = event.target;
       if (
-        target instanceof HTMLElement &&
-        (target.isContentEditable ||
-          target.closest("input, textarea, [role='dialog']"))
+        (target instanceof HTMLElement &&
+          (target.isContentEditable ||
+            target.closest("input, textarea, [role='dialog']"))) ||
+        document.querySelector(
+          ".Dialog, [role='dialog'], [data-radix-popper-content-wrapper]",
+        )
       ) {
         return;
       }
